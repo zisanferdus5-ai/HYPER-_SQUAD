@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZISAN VAI VIP</title>
+    <style>
+        body { margin: 0; padding: 0; overflow: hidden; background: #000; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        
+        /* ব্যাকগ্রাউন্ড গেম আইফ্রেম */
+        #game-background {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; z-index: 1;
+        }
+
+        /* কমন স্টাইল */
+        .draggable { position: absolute; cursor: move; user-select: none; z-index: 1000; touch-action: none; }
+        .hidden { display: none !important; }
+        .center-screen { top: 50%; left: 50%; transform: translate(-50%, -50%); }
+
+        /* লোগো বাটন */
+        #floating-logo {
+            width: 55px; height: 55px; border-radius: 50%;
+            border: 2px solid cyan; box-shadow: 0 0 15px cyan, inset 0 0 10px cyan;
+            background-size: cover; background-position: center;
+            top: 20%; left: 80%;
+            animation: pulse 2s infinite;
+            transition: opacity 0.5s;
+        }
+
+        /* ফিঙ্গারপ্রিন্ট বাটন */
+        #fingerprint-btn {
+            width: 65px; height: 65px; border-radius: 50%;
+            background: rgba(0, 0, 0, 0.85);
+            border: 2px solid #00ffea;
+            box-shadow: 0 0 20px #00ffea, inset 0 0 15px #00ffea;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; top: 60%; left: 80%;
+            backdrop-filter: blur(5px);
+            animation: scan 2s infinite alternate;
+        }
+        
+        #fingerprint-btn svg {
+            width: 40px; height: 40px; fill: #00ffea;
+            filter: drop-shadow(0 0 5px #00ffea);
+        }
+
+        /* মডার্ন গ্লাস বক্স ডিজাইন */
+        .glass-box {
+            background: rgba(10, 10, 10, 0.9);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            border-top: 1px solid rgba(0, 255, 255, 0.6);
+            border-bottom: 1px solid rgba(255, 0, 255, 0.6);
+            border-radius: 12px; /* একটু ছোট রেডিয়াস */
+            padding: 12px; /* প্যাডিং কমানো হয়েছে */
+            text-align: center;
+            width: 190px; /* সাইজ কমানো হয়েছে (আগে 240px ছিল) */
+            color: white;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.8), inset 0 0 20px rgba(0, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            animation: floatIn 0.5s ease-out;
+        }
+
+        /* লগিন বক্স একটু বড় থাকবে */
+        #login-box { width: 220px; padding: 15px; }
+
+        .profile-wrapper {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 5px;
+        }
+
+        .profile-img {
+            width: 55px; height: 55px; border-radius: 50%; /* ছবি ছোট করা হয়েছে */
+            border: 2px solid cyan; 
+            box-shadow: 0 0 15px cyan;
+            object-fit: cover;
+        }
+
+        .badge-owner {
+            background: linear-gradient(45deg, #ff9800, #ff5722);
+            color: white; padding: 2px 6px; border-radius: 8px;
+            font-size: 9px; font-weight: bold; letter-spacing: 1px;
+            margin-top: -5px; display: inline-block;
+            box-shadow: 0 0 10px rgba(255, 87, 34, 0.5);
+        }
+
+        /* ইনপুট ফিল্ড ডিজাইন */
+        input {
+            width: 85%; padding: 8px; margin: 10px 0;
+            background: rgba(255, 255, 255, 0.05);
+            border: none; border-bottom: 2px solid #333;
+            color: cyan; border-radius: 5px; outline: none;
+            font-size: 12px; text-align: center; letter-spacing: 2px;
+            transition: 0.3s;
+        }
+        input:focus {
+            border-bottom: 2px solid cyan;
+            background: rgba(0, 255, 255, 0.1);
+            box-shadow: 0 5px 15px -5px rgba(0, 255, 255, 0.3);
+        }
+
+        /* বাটন ডিজাইন */
+        button {
+            width: 100%; padding: 8px; margin-top: 5px;
+            border: none; border-radius: 20px;
+            font-weight: 800; cursor: pointer; font-size: 11px;
+            color: #fff; background: linear-gradient(90deg, #00c6ff, #0072ff);
+            box-shadow: 0 0 15px rgba(0, 114, 255, 0.4);
+            text-transform: uppercase; letter-spacing: 1px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        button:active { transform: scale(0.95); }
+        button:hover { box-shadow: 0 0 25px rgba(0, 198, 255, 0.6); }
+
+        .small-text { 
+            font-size: 10px; color: rgba(255, 255, 255, 0.6); 
+            text-decoration: none; display: block; margin-top: 10px; 
+            cursor: pointer; transition: 0.3s;
+        }
+        .small-text:hover { color: cyan; text-shadow: 0 0 5px cyan; }
+
+        /* রেজাল্ট পপআপ স্পেশাল ডিজাইন (আরও ছোট) */
+        .header-row {
+            display: flex; align-items: center; justify-content: space-between;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 5px; margin-bottom: 8px;
+        }
+
+        .timer-container {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 6px; padding: 5px;
+            display: flex; justify-content: space-between; align-items: center;
+            border: 1px solid rgba(255, 255, 0, 0.2);
+        }
+
+        .timer-label { font-size: 9px; color: #aaa; font-weight: bold; }
+        .timer-box { 
+            font-size: 22px; /* ফন্ট সাইজ কমানো হয়েছে */
+            font-weight: 900; 
+            color: #ffeb3b; text-shadow: 0 0 10px rgba(255, 235, 59, 0.6);
+            font-family: 'Courier New', Courier, monospace; 
+        }
+
+        .prediction-wrapper {
+            margin-top: 10px;
+            background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, rgba(0,0,0,0) 70%);
+            padding: 5px; border-radius: 8px;
+        }
+
+        .result-box { 
+            font-size: 20px; /* রেজাল্ট ফন্ট সাইজ কমানো হয়েছে */
+            font-weight: 900; color: #fff; 
+            text-transform: uppercase; letter-spacing: 2px;
+            margin-top: 2px;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* এনিমেশনস */
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 15px cyan; }
+            50% { transform: scale(1.08); box-shadow: 0 0 25px cyan; }
+            100% { transform: scale(1); box-shadow: 0 0 15px cyan; }
+        }
+        @keyframes scan {
+            0% { border-color: #00ffea; box-shadow: 0 0 10px #00ffea; }
+            100% { border-color: #ff00ff; box-shadow: 0 0 25px #ff00ff; }
+        }
+        @keyframes floatIn {
+            from { opacity: 0; transform: translate(-50%, -40%) scale(0.9); }
+            to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+        @keyframes popIn {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ব্যাকগ্রাউন্ড গেম -->
+    <iframe id="game-background" src=""></iframe>
+
+    <!-- ফ্লোটিং লোগো -->
+    <div id="floating-logo" class="draggable"></div>
+
+    <!-- ফিঙ্গারপ্রিন্ট বাটন -->
+    <div id="fingerprint-btn" class="draggable hidden">
+        <svg viewBox="0 0 24 24">
+            <path d="M12,2C15.5,2 18,4.5 18,4.5C18,4.5 16.5,4.5 15,5.5C13.5,6.5 13,8 13,8C13,8 14.5,7.5 16,8C17.5,8.5 18,9.5 18,9.5C18,9.5 19,10 19,12C19,14 18,15 18,15C18,15 19,13 19,11C19,9 17.5,7 17.5,7C17.5,7 19.5,8 20.5,10C21.5,12 21.5,15 21,17C20.5,19 19,21 17,21.5C15,22 12,22 10,21.5C8,21 6.5,19 6,17C5.5,15 5.5,12 6.5,10C7.5,8 9.5,7 9.5,7C9.5,7 8,9 8,11C8,13 9,15 9,15C9,15 8,14 8,12C8,10 9,9.5 9,9.5C9,9.5 9.5,8.5 11,8C12.5,7.5 14,8 14,8C14,8 13.5,6.5 12,5.5C10.5,4.5 9,4.5 9,4.5C9,4.5 11.5,2 15,2M12,0C7,0 4,3 4,3C4,3 2,6 2,10C2,15 4,19 7,22C10,25 14,25 17,22C20,19 22,15 22,10C22,6 20,3 20,3C20,3 17,0 12,0Z" />
+        </svg>
+    </div>
+
+    <!-- লগিন বক্স -->
+    <div id="login-box" class="draggable glass-box hidden center-screen">
+        <div class="profile-wrapper">
+            <img id="login-profile-pic" class="profile-img" src="" alt="User">
+        </div>
+        <div>
+            <span class="badge-owner">OFFICIAL</span>
+        </div>
+        <h3 id="login-owner-name" style="margin: 6px 0; font-size: 14px; color: #fff;">OWNER NAME</h3>
+        
+        <input type="text" id="access-key-input" placeholder="ENTER KEY" autocomplete="off">
+        <button id="login-btn">CONNECT</button>
+        <a id="get-key-link" class="small-text" href="#" target="_blank">GET KEY</a>
+    </div>
+
+    <!-- রেজাল্ট পপআপ (ছোট এবং আপডেট করা) -->
+    <div id="result-popup" class="draggable glass-box hidden center-screen">
+        <div class="header-row">
+            <div style="display: flex; align-items: center;">
+                <img id="popup-profile-pic" class="profile-img" src="" alt="Pro" style="width: 25px; height: 25px; border-width: 1px; margin-right: 6px;">
+                <div style="text-align: left;">
+                    <div id="popup-owner-name" style="font-size: 10px; color: cyan; font-weight: bold;">Name</div>
+                </div>
+            </div>
+            <div style="font-size: 8px; color: magenta; border: 1px solid magenta; padding: 1px 4px; border-radius: 3px;">LIVE</div>
+        </div>
+        
+        <div class="timer-container">
+            <span class="timer-label">TIME</span>
+            <span id="timer-display" class="timer-box">--</span>
+        </div>
+
+        <div class="prediction-wrapper">
+            <div style="font-size: 8px; color: #00e5ff; letter-spacing: 1px; margin-bottom: 2px;">PREDICTION</div>
+            <div id="prediction-result" class="result-box">WAIT...</div>
+        </div>
+    </div>
+
+    <!-- অডিও ইফেক্ট -->
+    <audio id="click-sound" src="https://www.soundjay.com/buttons/sounds/button-3.mp3"></audio>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBLuksDaES2a2rI6wc4w4eEXbbd_tLtYxs",
+            authDomain: "ast-community-ab5a2.firebaseapp.com",
+            databaseURL: "https://ast-community-ab5a2-default-rtdb.firebaseio.com",
+            projectId: "ast-community-ab5a2",
+            storageBucket: "ast-community-ab5a2.firebasestorage.app",
+            messagingSenderId: "354638101730",
+            appId: "1:354638101730:web:1aff5c148db3dbf8ee72bb",
+            measurementId: "G-HRT5KBLVR5"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        const gameFrame = document.getElementById('game-background');
+        const logo = document.getElementById('floating-logo');
+        const fingerprint = document.getElementById('fingerprint-btn');
+        const loginBox = document.getElementById('login-box');
+        const resultPopup = document.getElementById('result-popup');
+        const audio = document.getElementById('click-sound');
+
+        let correctPassword = "";
+        
+        // ফায়ারবেস ডাটা লোড
+        const settingsRef = ref(db, 'adminSettings');
+        onValue(settingsRef, (snapshot) => {
+            const data = snapshot.val();
+            if (data) {
+                document.getElementById('login-owner-name').innerText = data.ownerName || "RK OWNER";
+                document.getElementById('popup-owner-name').innerText = data.ownerName || "RK OWNER";
+                
+                const profileUrl = data.profilePic || "https://via.placeholder.com/100";
+                document.getElementById('login-profile-pic').src = profileUrl;
+                document.getElementById('popup-profile-pic').src = profileUrl;
+                logo.style.backgroundImage = `url(${profileUrl})`;
+
+                document.getElementById('get-key-link').href = data.groupLink || "#";
+                correctPassword = data.accessKey || "1234";
+                
+                if(data.gameLink) gameFrame.src = data.gameLink;
+
+                if(data.loginColor) {
+                    loginBox.style.borderColor = data.loginColor;
+                    loginBox.style.boxShadow = `0 0 30px ${data.loginColor}`;
+                }
+                if(data.popupColor) {
+                    resultPopup.style.borderColor = data.popupColor;
+                    resultPopup.style.boxShadow = `0 0 20px ${data.popupColor}`;
+                }
+            }
+        });
+
+        // ড্র্যাগ ফাংশন
+        function makeDraggable(element) {
+            let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
+            element.onmousedown = dragMouseDown;
+            element.ontouchstart = dragMouseDown;
+
+            function dragMouseDown(e) {
+                e = e || window.event;
+                if(e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON') return;
+
+                pos3 = e.clientX || e.touches[0].clientX;
+                pos4 = e.clientY || e.touches[0].clientY;
+                document.onmouseup = closeDragElement;
+                document.onmousemove = elementDrag;
+                document.ontouchend = closeDragElement;
+                document.ontouchmove = elementDrag;
+            }
+
+            function elementDrag(e) {
+                e = e || window.event;
+                let clientX = e.clientX || e.touches[0].clientX;
+                let clientY = e.clientY || e.touches[0].clientY;
+
+                pos1 = pos3 - clientX;
+                pos2 = pos4 - clientY;
+                pos3 = clientX;
+                pos4 = clientY;
+                element.style.top = (element.offsetTop - pos2) + "px";
+                element.style.left = (element.offsetLeft - pos1) + "px";
+                element.style.transform = "translate(0, 0)"; 
+            }
+
+            function closeDragElement() {
+                document.onmouseup = null;
+                document.onmousemove = null;
+                document.ontouchend = null;
+                document.ontouchmove = null;
+            }
+        }
+
+        makeDraggable(logo);
+        makeDraggable(loginBox);
+        makeDraggable(resultPopup);
+
+        // ইভেন্ট লিসেনার
+        logo.addEventListener('click', () => {
+            audio.play();
+            fingerprint.classList.remove('hidden');
+        });
+
+        fingerprint.addEventListener('click', () => {
+            audio.play();
+            fingerprint.classList.add('hidden');
+            loginBox.classList.remove('hidden');
+        });
+
+        document.getElementById('login-btn').addEventListener('click', () => {
+            const inputPass = document.getElementById('access-key-input').value;
+            if (inputPass === correctPassword) {
+                audio.play();
+                loginBox.classList.add('hidden');
+                logo.classList.add('hidden'); 
+                resultPopup.classList.remove('hidden');
+                
+                setInterval(updateTimerBST, 1000);
+                updateTimerBST();
+            } else {
+                alert("ACCESS DENIED!");
+            }
+        });
+
+        // বাংলাদেশ টাইম লজিক (আপডেটেড: +২ সেকেন্ড)
+        function updateTimerBST() {
+            const now = new Date();
+            const utcTime = now.getTime() + (now.getTimezoneOffset() * 60000);
+            
+            // বাংলাদেশ টাইম (UTC+6)
+            let bdTime = new Date(utcTime + (3600000 * 6));
+            
+            // ২ সেকেন্ড এগিয়ে নেওয়া (টাইম ফিক্স)
+            bdTime.setSeconds(bdTime.getSeconds() + 1.5);
+
+            const seconds = bdTime.getSeconds();
+            let displaySeconds;
+
+            // ৩০-১ লজিক
+            if (seconds < 30) {
+                displaySeconds = 30 - seconds;
+            } else {
+                displaySeconds = 60 - seconds;
+            }
+
+            // ১ এ আসলে সাউন্ড বাজবে
+            if (displaySeconds === 1) {
+                audio.play().catch(e => console.log("Audio play failed: ", e));
+            }
+
+            // টাইমার ডিসপ্লে আপডেট
+            const timerDisplay = document.getElementById('timer-display');
+            timerDisplay.innerText = displaySeconds < 10 ? "0" + displaySeconds : displaySeconds;
+
+            // শেষ ৫ সেকেন্ডে কালার চেঞ্জ
+            if (displaySeconds <= 5) {
+                timerDisplay.style.color = "#ff3d00";
+                timerDisplay.style.textShadow = "0 0 10px #ff3d00";
+            } else {
+                timerDisplay.style.color = "#ffeb3b";
+                timerDisplay.style.textShadow = "0 0 10px #ffeb3b";
+            }
+
+            // নতুন পিরিয়ড শুরু হলে প্রেডিকশন
+            if (displaySeconds === 30) {
+                showPrediction();
+            } else if (document.getElementById('prediction-result').innerText === "WAIT...") {
+                showPrediction();
+            }
+        }
+
+        function showPrediction() {
+            const resultBox = document.getElementById('prediction-result');
+            
+            resultBox.innerText = "CHECKING...";
+            resultBox.style.color = "#00ccff";
+            resultBox.style.textShadow = "0 0 5px #00ccff";
+
+            setTimeout(() => {
+                const results = ["BIG", "SMALL", "BIG", "SMALL", "BIG"]; 
+                const random = results[Math.floor(Math.random() * results.length)];
+                
+                resultBox.innerText = random;
+                
+                if(random === "BIG") {
+                    resultBox.style.color = "#00ff00";
+                    resultBox.style.background = "linear-gradient(90deg, transparent, rgba(0, 255, 0, 0.1), transparent)";
+                    resultBox.style.textShadow = "0 0 15px #00ff00";
+                } else {
+                    resultBox.style.color = "#ff0055";
+                    resultBox.style.background = "linear-gradient(90deg, transparent, rgba(255, 0, 85, 0.1), transparent)";
+                    resultBox.style.textShadow = "0 0 15px #ff0055";
+                }
+            }, 1500);
+        }
+
+    </script>
+</body>
+</html>
